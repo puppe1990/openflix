@@ -10,7 +10,10 @@ import { primeTrace } from './primeTrace.mjs'
 import { transitionTo } from './screenFlow.mjs'
 import { state } from './state.mjs'
 
-const ORACLE_TIMEOUT_MS = 45_000
+// O painel do live pode levar mais de 1 min até pedir a licença (página lenta /
+// pre-roll): na tentativa de 29/11/2026 a licença chegou em 66s e o oráculo de
+// 45s desistiu antes. 90s cobre com folga; falha real continua caindo no painel.
+const ORACLE_TIMEOUT_MS = 90_000
 const POLL_STEP_MS = 250
 const captures = []
 let listening = false
