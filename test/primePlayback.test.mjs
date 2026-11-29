@@ -145,6 +145,55 @@ test('primePlaybackFromCaptures aceita canal linear e licença drm-live', () => 
   assert.match(playback.licenseUrl, /drm-live\/GetFairPlayLicense/)
 })
 
+test('primePlaybackFromCaptures lê o formato novo urls.manifest do live', () => {
+  const manifestUrl = `https://live.${faker.internet.domainName()}/$T$2D3Rh/gru-nitro/live/master.m3u8`
+  const response = {
+    sessionization: { sessionHandoffToken: faker.string.alphanumeric({ length: 48 }) },
+    fairPlayApplicationCertificate: { result: { encodedApplicationCertificate: 'MIIE1TCC' } },
+    livePlaybackUrls: {
+      result: {
+        defaultUrlSetId: 'live-set-1',
+        urlSets: [
+          {
+            urlSetId: 'live-set-1',
+            urls: {
+              manifest: {
+                url: manifestUrl,
+                drm: 'FairPlay',
+                streamingTechnology: 'HLS',
+                fairplayKeyIds: null,
+              },
+              adsTrackingEndpoint: `https://tevs-live1.${faker.internet.domainName()}/v1/TrackingEvents`,
+            },
+            failover: { default: { urlSetId: 'live-set-2', mode: 'discontinuous' } },
+          },
+        ],
+      },
+    },
+  }
+  const capture = {
+    kind: 'fetch',
+    at: 1_000,
+    method: 'POST',
+    url: `https://atv-ps.primevideo.com/playback/prs/GetLivePlaybackResources?deviceID=Web&titleId=${TITLE_ID}`,
+    body: JSON.stringify({
+      globalParameters: { playbackEnvelope: faker.string.alphanumeric({ length: 64 }) },
+    }),
+    status: 200,
+    response: JSON.stringify(response),
+  }
+  const license = licenseCapture({
+    url: `https://atv-ps.primevideo.com/playback/drm/GetFairPlayLicense?titleId=${TITLE_ID}`,
+  })
+  const playback = primePlaybackFromCaptures([capture, license])
+  assert.equal(playback.live, true)
+  assert.equal(playback.hlsUrl, manifestUrl)
+  assert.equal(playback.keyId, '')
+  assert.equal(playback.durationMs, null)
+  assert.equal(playback.defaultAudioTrackId, '')
+  assert.match(playback.licenseUrl, /drm\/GetFairPlayLicense/)
+})
+
 test('recusa captura sem envelope e licença fora do atv-ps', () => {
   const semEnvelope = prsCapture()
   const body = JSON.parse(semEnvelope.body)
