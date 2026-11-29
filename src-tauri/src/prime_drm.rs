@@ -12,6 +12,8 @@ const LICENSE_HOST: &str = "atv-ps.primevideo.com";
 const LICENSE_PATH: &str = "/playback/drm-vod/GetFairPlayLicense";
 const LIVE_LICENSE_PATH: &str = "/playback/drm-live/GetFairPlayLicense";
 const LINEAR_LICENSE_PATH: &str = "/playback/drm-linear/GetFairPlayLicense";
+/// O live novo mandou drm sem variante (29/11/2026): `/playback/drm/GetFairPlayLicense`.
+const GENERIC_LICENSE_PATH: &str = "/playback/drm/GetFairPlayLicense";
 const COOKIE_ACCOUNT: &str = "prime_cookie";
 
 /// Só o endpoint de licença FairPlay do atv-ps: nada de URL arbitrária.
@@ -24,7 +26,7 @@ pub fn allowed_license_url(raw: &str) -> bool {
     }
     matches!(
         url.path(),
-        LICENSE_PATH | LIVE_LICENSE_PATH | LINEAR_LICENSE_PATH
+        LICENSE_PATH | LIVE_LICENSE_PATH | LINEAR_LICENSE_PATH | GENERIC_LICENSE_PATH
     )
 }
 
@@ -133,6 +135,9 @@ mod tests {
         ));
         assert!(allowed_license_url(
             "https://atv-ps.primevideo.com/playback/drm-linear/GetFairPlayLicense?titleId=x"
+        ));
+        assert!(allowed_license_url(
+            "https://atv-ps.primevideo.com/playback/drm/GetFairPlayLicense?titleId=x"
         ));
         assert!(!allowed_license_url(
             "https://atv-ps.primevideo.com/playback/drm-vod/GetWidevineLicense"
