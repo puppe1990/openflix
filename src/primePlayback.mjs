@@ -131,7 +131,9 @@ function licenseUrlOf(capture) {
 }
 
 function hlsUrlOf(urlSet) {
-  const raw = String(urlSet?.url ?? '')
+  // O PRS de live manda o HLS em urls.manifest (com drm + streamingTechnology);
+  // o VOD antigo ainda manda url solto no urlSet.
+  const raw = String(urlSet?.urls?.manifest?.url ?? urlSet?.url ?? '')
   if (!raw.startsWith('https://')) {
     throw new Error(
       `urlSet sem URL do HLS: recebido ${raw || 'vazio'}, esperado https://.../*.m3u8`,
@@ -166,7 +168,7 @@ export function primePlaybackFromCapture(prs, license) {
     prsBody: textOf(prs?.body),
     live: isLiveResponse(response),
     hlsUrl: hlsUrlOf(urlSet),
-    keyId: String(urlSet?.fairplayKeyIds?.[0] ?? ''),
+    keyId: String(urlSet?.urls?.manifest?.fairplayKeyIds?.[0] ?? urlSet?.fairplayKeyIds?.[0] ?? ''),
     certBase64,
     envelope,
     handoffToken,
